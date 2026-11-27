@@ -4,10 +4,10 @@ This repository collects the figures, slide materials, and reproducible syntheti
 
 ## Contents
 
-- `paper/`: paper figures, the editable figure-drawing PPT, report templates, the final v16 PDF, the complete LaTeX project, and the CjC LaTeX template archive.
+- [Public report PDF](paper/report.pdf) · [Markdown](paper/report.md) · [LaTeX and editable vector figures](paper/latex/) · [Course templates](paper/templates/)
 - `experiments/placement_trace_sim/`: a controlled CPU simulation of synthetic routing traces, including the script, input traces, results, and audit records.
 
-Final PDF: `paper/MoE动态放置_个人课程报告_v16.pdf`; corresponding LaTeX project: `paper/latex_CjC_单栏_v16_最终仓库说明修正版/`.
+The public report uses the v20 text and omits details from the classroom submission cover. The earlier figure-drawing PPT is in [assets](paper/assets/); the two current figures are in [figures](paper/latex/figures/).
 
 ## Running the simulation
 

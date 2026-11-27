@@ -1,0 +1,27 @@
+\section{引言与技术背景}
+\label{sec:introduction}
+
+\subsection{分布式 MoE 训练的通信瓶颈}
+
+混合专家模型（Mixture-of-Experts, MoE）通过路由器为每个 token 选择 Top-1 或 Top-2 个专家，使模型在不按比例增加单 token 计算量的情况下扩大参数规模。在专家并行中，不同 GPU 保存不同专家。当 token 所在设备与目标专家不一致时，系统发送隐藏状态，执行专家计算，再将结果送回原来的计算流。反向阶段沿专家路由回传输入梯度；存在专家副本时，参数梯度按具体并行方案汇总或同步。在专家并行下，前向的 token 分发与结果回收通常各涉及一次 All-to-All，专家计算位于两次交换之间。 NetMoE 指出，一个 MoE 层的一次前向与反向迭代可能涉及四次 All-to-All\cite{ref3}。
+
+在 Scale-out 集群中，机内 NVLink、NVSwitch 或 PCIe 与跨节点链路的带宽和延迟不同，动态路由又使通信矩阵随输入变化。跨节点通信和专家排队都会增加关键路径等待；专家容量受限时，系统还会丢弃超过容量的 token。Janus 在 16 与 32 张 A100 的多组 MoE 训练实验中报告，All-to-All 通信时间占单次迭代时间的 38.5\%--68.4\%\cite{ref1}。
+
+\subsection{静态专家放置的局限性}
+
+固定专家位置时，样本与目标专家的位置不匹配会增加跨节点搬运，热门专家的访问集中则造成计算排队和容量压力。扩大容量可以减少 token 丢弃，但也可能增加填充和无效计算；提高负载均衡辅助损失的权重也可能影响专家分工。FlexMoE 的 Swin-MoE 实验中，均衡损失系数从 0 调到 0.05 后，GPU 利用率由 18.77\% 升至 63.30\%，Top-5 准确率由 94.588\% 降至 93.981\%\cite{ref2}。
+
+提高网络带宽能缓解传输等待；路由均衡能分摊专家负载。固定布局留下了一个独立问题：如何随路由与热点变化重新匹配样本位置和专家资源？
+
+\subsection{动态放置机制与性能影响因素}
+
+Janus 按需拉取专家权重；FlexMoE 和 SYMI 调整专家实例数量或位置；NetMoE 根据同一样本中 token 的路由偏好调整样本节点和设备归属。调整会占用权重搬运、状态同步、映射维护、在线求解和显存资源，其中未与计算重叠的部分进入关键路径。
+
+在不同的路由局部性、专家热点和调整窗口下，专家拉取、专家复制与样本放置各自可以减少哪一类关键路径等待？图~\ref{fig:overview} 给出分布式 MoE 训练的通信路径与放置选择。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure1.pdf}
+\caption{分布式 MoE 训练系统与动态放置研究主线。面板 (a) 为拓扑示意，面板 (b) 分别列出 Janus 的迭代时间占比与 SYMI 的专家热度变化，面板 (d) 为放置决策设想。根据 Janus\cite{ref1}、NetMoE\cite{ref3}、SYMI\cite{ref4} 等文献整理绘制。}
+\label{fig:overview}
+\end{figure}

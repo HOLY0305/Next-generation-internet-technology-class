@@ -1,0 +1,40 @@
+\documentclass[10.5pt,compsoc,UTF8]{CjC}
+\input{config/style.tex}
+\input{config/layout.tex}
+\input{config/metadata.tex}
+
+\headevenname{\HeaderText}
+\headoddname{\PaperTitleCN}
+\pagestyle{CjCheadings}
+
+\begin{document}
+\setcounter{page}{1}
+
+\begin{center}
+{\zihao{2}\heiti \PaperTitleCN\par}
+\vspace{3mm}
+{\zihao{4}\fangsong \CourseName\par}
+\vspace{1mm}
+{\zihao{5-} 课程项目公开稿\par}
+\vspace{13pt}
+\end{center}
+\vspace{1mm}
+\noindent\hspace*{\CjCAbstractSideIndent}\begin{minipage}{\dimexpr\textwidth-2\CjCAbstractSideIndent\relax}
+{\zihao{5-}\setlength{\baselineskip}{13.5pt}\selectfont
+\noindent{\heiti 摘要\quad}
+分布式 MoE 训练中的专家拉取、专家复制和样本放置分别改变通信对象、计算容量和跨节点路径。本文以训练关键路径上的暴露等待为尺度，比较三种机制的收益、调整成本和适用条件，并提出按主导瓶颈选择放置动作的框架。在合成路由轨迹中，样本放置降低了高局部性场景的跨节点 token 数；热点快速漂移时，使用上一窗口信息的代价感知策略的成本代理高于固定布局（1011.68 对 847.42）。据此设计固定轨迹对照与端到端训练验证，分别检验放置动作的单步净收益和达到相同目标质量的训练总时间。\par
+\vspace{1mm}
+\noindent{\heiti 关键词\quad}混合专家模型；分布式训练；专家并行；All-to-All；动态专家放置；样本放置；Scale-out\par}
+\end{minipage}
+
+\vspace{\CjCAbstractAfterSkip}
+
+\input{sections/01_introduction.tex}
+\input{sections/02_research_and_comparison.tex}
+\input{sections/03_challenges.tex}
+\input{sections/04_future_and_experiment.tex}
+\input{sections/05_conclusion.tex}
+\input{backmatter/declarations.tex}
+\clearpage
+\input{backmatter/references.tex}
+\end{document}

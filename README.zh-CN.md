@@ -4,10 +4,10 @@
 
 ## 目录
 
-- `paper/`：论文图表、图片绘制 PPT、研究报告模板、最终 v16 PDF、完整 LaTeX 工程及 LaTeX 模板压缩包。
+- [论文公开版](paper/report.pdf) · [Markdown](paper/report.md) · [LaTeX 源码与可编辑矢量图](paper/latex/) · [课程模板](paper/templates/)
 - `experiments/placement_trace_sim/`：范围受控的 CPU 合成路由轨迹仿真，包括代码、输入 Trace、结果和审计记录。
 
-最终论文 PDF：`paper/MoE动态放置_个人课程报告_v16.pdf`；对应 LaTeX 工程：`paper/latex_CjC_单栏_v16_最终仓库说明修正版/`。
+公开稿正文与本地 v20 一致，封面省略学校提交信息。原绘图 PPT 存于 [素材目录](paper/assets/)；当前正式版图 1 和图 2 见 LaTeX 工程的 [figures](paper/latex/figures/)。
 
 ## 运行仿真
 

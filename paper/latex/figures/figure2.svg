@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="942" height="450" viewBox="0 0 942 450" font-family="Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif"><title>动态放置机制的执行链路</title><desc>Janus、FlexMoE、SYMI 与 NetMoE 的观测、决策、数据与计算路径及收益代价。基于图2原有内容重排，参考VA-196视觉风格。</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#263D4B"/></marker></defs><rect x="2" y="2" width="938" height="446" fill="white" stroke="#17232B" stroke-width="2"/>
+<text x="89" y="18" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1D2B34">① 观测 / 条件</text>
+<text x="271" y="18" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1D2B34">② 决策 / 求解</text>
+<text x="557" y="18" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1D2B34">③ 数据与计算路径</text>
+<text x="844" y="18" font-size="13.5" font-weight="700" text-anchor="middle" fill="#1D2B34">④ 状态、收益与代价</text>
+<path d="M8 24L934 24" fill="none" stroke="#263D4B" stroke-width="0.8"  />
+<path d="M8 130L934 130" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M8 236L934 236" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M8 342L934 342" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<text x="9" y="39" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">(a)</text>
+<text x="31" y="39" font-size="14" font-weight="700" text-anchor="start" fill="#1D2B34">Janus</text>
+<text x="126" y="39" font-size="13" font-weight="700" text-anchor="start" fill="#1D2B34">通信范式选择与专家权重拉取</text>
+<text x="932" y="39" font-size="12" font-weight="400" text-anchor="end" fill="#435663">SIGCOMM 2023 [1]</text>
+<path d="M176 47L176 128" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M365 47L365 128" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M749 47L749 128" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<text x="12" y="60" font-size="12" font-weight="400" text-anchor="start" fill="#1D2B34">逐 MoE 块评估两种通信代价</text>
+<rect x="12" y="66" width="32" height="18" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="28" y="78.91" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">EC</text>
+<text x="50" y="79" font-size="12.5" font-weight="400" text-anchor="start" fill="#1D2B34">Token 交换</text>
+<rect x="12" y="88" width="32" height="18" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="28" y="100.91" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">DC</text>
+<text x="50" y="101" font-size="12.5" font-weight="400" text-anchor="start" fill="#1D2B34">专家权重</text>
+<text x="12" y="122" font-size="12" font-weight="400" text-anchor="start" fill="#435663">代价依工作负载变化</text>
+<rect x="185" y="48" width="171" height="34" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="270.5" y="61" font-size="12.5" font-weight="700" text-anchor="middle" fill="#1D2B34">比较两种通信代价</text>
+<text x="270.5" y="76" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Comm_DC vs Comm_EC</text>
+<path d="M270 82L270 88" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<rect x="185" y="90" width="81" height="19" rx="3" fill="#F3F7FA" stroke="#263D4B" stroke-width="1"/>
+<text x="225.5" y="103.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">DC：拉权重</text>
+<rect x="273" y="90" width="83" height="19" rx="3" fill="#F3F7FA" stroke="#263D4B" stroke-width="1"/>
+<text x="314.5" y="103.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">EC：换 Token</text>
+<text x="270" y="124" font-size="12" font-weight="400" text-anchor="middle" fill="#1D2B34">据当前代价选择范式</text>
+<rect x="374" y="51" width="111" height="66" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<rect x="627" y="51" width="112" height="66" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="429.5" y="66" font-size="13" font-weight="700" text-anchor="middle" fill="#1D2B34">GPU A</text>
+<text x="429.5" y="80" font-size="12" font-weight="400" text-anchor="middle" fill="#1D2B34">Token 所在端</text>
+<rect x="384" y="88" width="42" height="20" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="405" y="102.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">t0</text>
+<rect x="433" y="88" width="42" height="20" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="454" y="102.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">t1</text>
+<text x="683" y="66" font-size="13" font-weight="700" text-anchor="middle" fill="#1D2B34">GPU B</text>
+<text x="683" y="80" font-size="12" font-weight="400" text-anchor="middle" fill="#1D2B34">Expert 持有端</text>
+<rect x="660" y="88" width="46" height="20" rx="3" fill="#CFE5DF" stroke="#263D4B" stroke-width="1"/>
+<text x="683" y="102.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Ei</text>
+<text x="556" y="66" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">按需拉取权重</text>
+<path d="M622 72L490 72" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<text x="556" y="99" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">专家梯度回传</text>
+<path d="M490 105L622 105" fill="none" stroke="#263D4B" stroke-width="1.35" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+<text x="758" y="56" font-size="12" font-weight="400" text-anchor="start" fill="#1D2B34">分层共享 / 权重预取</text>
+<text x="758" y="70" font-size="12" font-weight="400" text-anchor="start" fill="#1D2B34">可与计算重叠</text>
+<text x="758" y="85" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">收益：减少部分跨节点</text>
+<text x="758" y="99" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">Token 传输</text>
+<text x="758" y="114" font-size="11.8" font-weight="400" text-anchor="start" fill="#1D2B34">代价：缓存、拉取与梯度回传</text>
+<text x="9" y="145" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">(b)</text>
+<text x="31" y="145" font-size="14" font-weight="700" text-anchor="start" fill="#1D2B34">FlexMoE</text>
+<text x="126" y="145" font-size="13" font-weight="700" text-anchor="start" fill="#1D2B34">基于 vExpert 的动态放置</text>
+<text x="932" y="145" font-size="12" font-weight="400" text-anchor="end" fill="#435663">Proc. ACM Manag. Data 2023 [2]</text>
+<path d="M176 153L176 234" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M365 153L365 234" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M749 153L749 234" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<text x="12" y="165" font-size="12.5" font-weight="400" text-anchor="start" fill="#1D2B34">Router 统计各 Expert</text>
+<text x="12" y="180" font-size="12.5" font-weight="400" text-anchor="start" fill="#1D2B34">接收的 Token 负载</text>
+<rect x="12" y="189" width="76" height="23" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="50" y="204.58" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E1 · 热门</text>
+<rect x="93" y="189" width="75" height="23" rx="3" fill="#F3F7FA" stroke="#263D4B" stroke-width="1"/>
+<text x="130.5" y="204.58" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E2 · 较低</text>
+<text x="12" y="228" font-size="11.6" font-weight="400" text-anchor="start" fill="#435663">当前 vExpert → GPU 映射 P</text>
+<rect x="185" y="157" width="171" height="26" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="270.5" y="174.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Scheduler：收集负载</text>
+<path d="M270 183L270 197" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<rect x="185" y="199" width="171" height="26" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="270.5" y="216.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Policy Maker：选择操作</text>
+<rect x="374" y="154" width="75" height="22" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="411.5" y="169.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Expand</text>
+<rect x="455" y="154" width="112" height="22" rx="3" fill="#F3F7FA" stroke="#263D4B" stroke-width="1"/>
+<text x="511" y="169.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E1@A</text>
+<path d="M570 165L587 165" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<rect x="592" y="154" width="147" height="22" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="665.5" y="169.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E1@A + E1@B</text>
+<rect x="374" y="181" width="75" height="22" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="411.5" y="196.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Shrink</text>
+<rect x="455" y="181" width="112" height="22" rx="3" fill="#F3F7FA" stroke="#263D4B" stroke-width="1"/>
+<text x="511" y="196.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E2@A + E2@B</text>
+<path d="M570 192L587 192" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<rect x="592" y="181" width="147" height="22" rx="3" fill="#CFE5DF" stroke="#263D4B" stroke-width="1"/>
+<text x="665.5" y="196.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E2@A</text>
+<rect x="374" y="208" width="75" height="22" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="411.5" y="223.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Migrate</text>
+<rect x="455" y="208" width="112" height="22" rx="3" fill="#F3F7FA" stroke="#263D4B" stroke-width="1"/>
+<text x="511" y="223.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E3@A</text>
+<path d="M570 219L587 219" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<rect x="592" y="208" width="147" height="22" rx="3" fill="#CFE5DF" stroke="#263D4B" stroke-width="1"/>
+<text x="665.5" y="223.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E3@B</text>
+<text x="758" y="165" font-size="12.5" font-weight="400" text-anchor="start" fill="#1D2B34">Router 按副本映射</text>
+<text x="758" y="180" font-size="12.5" font-weight="400" text-anchor="start" fill="#1D2B34">重新分流 Token</text>
+<text x="758" y="196" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">收益：缓解计算 / 容量热点</text>
+<text x="758" y="213" font-size="12" font-weight="400" text-anchor="start" fill="#1D2B34">代价：显存、梯度同步、</text>
+<text x="758" y="228" font-size="12" font-weight="400" text-anchor="start" fill="#1D2B34">状态复制与迁移</text>
+<text x="9" y="251" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">(c)</text>
+<text x="31" y="251" font-size="14" font-weight="700" text-anchor="start" fill="#1D2B34">SYMI</text>
+<text x="126" y="251" font-size="13" font-weight="700" text-anchor="start" fill="#1D2B34">动态专家实例与静态优化器状态解耦</text>
+<text x="932" y="251" font-size="12" font-weight="400" text-anchor="end" fill="#435663">NSDI 2026 [4]</text>
+<path d="M176 259L176 340" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M365 259L365 340" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M749 259L749 340" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<text x="12" y="271" font-size="12.5" font-weight="400" text-anchor="start" fill="#1D2B34">近期 Token → Expert</text>
+<text x="12" y="286" font-size="12.5" font-weight="400" text-anchor="start" fill="#1D2B34">访问量追踪热度</text>
+<rect x="12" y="294" width="76" height="23" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="50" y="309.58" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">热门 E1</text>
+<rect x="93" y="294" width="75" height="23" rx="3" fill="#F3F7FA" stroke="#263D4B" stroke-width="1"/>
+<text x="130.5" y="309.58" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">冷门 E2</text>
+<text x="12" y="334" font-size="12" font-weight="400" text-anchor="start" fill="#435663">随训练窗口刷新统计</text>
+<rect x="185" y="263" width="171" height="29" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="270.5" y="281.58" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">根据热度调整专家实例数</text>
+<path d="M270 292L270 303" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<rect x="185" y="306" width="81" height="24" rx="3" fill="#F3F7FA" stroke="#263D4B" stroke-width="1"/>
+<text x="225.5" y="322.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E1：1 → 2</text>
+<rect x="273" y="306" width="83" height="24" rx="3" fill="#F3F7FA" stroke="#263D4B" stroke-width="1"/>
+<text x="314.5" y="322.08" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E2：2 → 1</text>
+<rect x="374" y="259" width="365" height="42" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="383" y="272" font-size="12.5" font-weight="700" text-anchor="start" fill="#1D2B34">GPU 层｜动态 Expert 权重与实例</text>
+<rect x="571" y="277" width="72" height="19" rx="3" fill="#CFE5DF" stroke="#263D4B" stroke-width="1"/>
+<text x="607" y="290.58" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E1@0</text>
+<rect x="650" y="277" width="72" height="19" rx="3" fill="#CFE5DF" stroke="#263D4B" stroke-width="1"/>
+<text x="686" y="290.58" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">E1@1</text>
+<path d="M532 302L532 319" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<path d="M548 319L548 302" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<text x="560" y="314" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">梯度汇总 / 更新权重</text>
+<rect x="374" y="322" width="365" height="17" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="556.5" y="334.512" font-size="11.8" font-weight="700" text-anchor="middle" fill="#1D2B34">Optimizer 层｜同一 Expert 的状态保持静态分片</text>
+<text x="758" y="268" font-size="11.8" font-weight="400" text-anchor="start" fill="#1D2B34">优化器状态不随专家实例迁移</text>
+<text x="758" y="283" font-size="11.8" font-weight="400" text-anchor="start" fill="#1D2B34">利用正常更新过程分发权重</text>
+<text x="758" y="306" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">收益：适应热点、改善接纳</text>
+<text x="758" y="322" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">代价：权重与梯度通信</text>
+<text x="9" y="357" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">(d)</text>
+<text x="31" y="357" font-size="14" font-weight="700" text-anchor="start" fill="#1D2B34">NetMoE</text>
+<text x="126" y="357" font-size="13" font-weight="700" text-anchor="start" fill="#1D2B34">两级样本放置与集合通信融合</text>
+<text x="932" y="357" font-size="12" font-weight="400" text-anchor="end" fill="#435663">ICLR 2025 [3]</text>
+<path d="M176 365L176 446" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M365 365L365 446" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<path d="M749 365L749 446" fill="none" stroke="#263D4B" stroke-width="0.8" stroke-dasharray="4 3" />
+<text x="12" y="374" font-size="12.5" font-weight="700" text-anchor="start" fill="#1D2B34">样本—Expert 路由关联</text>
+<text x="12" y="388" font-size="12" font-weight="400" text-anchor="start" fill="#1D2B34">为匹配求解提供输入</text>
+<text x="29" y="400" font-size="10.5" font-weight="400" text-anchor="start" fill="#1D2B34">S0</text>
+<rect x="52" y="391" width="19" height="8" rx="0" fill="#FFE1CB" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="75" y="391" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="98" y="391" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="121" y="391" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<text x="29" y="410" font-size="10.5" font-weight="400" text-anchor="start" fill="#1D2B34">S1</text>
+<rect x="52" y="401" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="75" y="401" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="98" y="401" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="121" y="401" width="19" height="8" rx="0" fill="#FFE1CB" stroke="#263D4B" stroke-width="0.65"/>
+<text x="29" y="420" font-size="10.5" font-weight="400" text-anchor="start" fill="#1D2B34">S2</text>
+<rect x="52" y="411" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="75" y="411" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="98" y="411" width="19" height="8" rx="0" fill="#FFE1CB" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="121" y="411" width="19" height="8" rx="0" fill="#FFE1CB" stroke="#263D4B" stroke-width="0.65"/>
+<text x="29" y="430" font-size="10.5" font-weight="400" text-anchor="start" fill="#1D2B34">S3</text>
+<rect x="52" y="421" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="75" y="421" width="19" height="8" rx="0" fill="#FFE1CB" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="98" y="421" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<rect x="121" y="421" width="19" height="8" rx="0" fill="#E4EBF0" stroke="#263D4B" stroke-width="0.65"/>
+<text x="12" y="444" font-size="11.5" font-weight="400" text-anchor="start" fill="#435663">单元格仅表示路由关联</text>
+<text x="185" y="376" font-size="12.5" font-weight="700" text-anchor="start" fill="#1D2B34">CPU 后台求解</text>
+<rect x="185" y="382" width="79" height="22" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="224.5" y="397.012" font-size="11.8" font-weight="700" text-anchor="middle" fill="#1D2B34">Node 匹配</text>
+<path d="M266 393L274 393" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<rect x="277" y="382" width="79" height="22" rx="3" fill="#FFE1CB" stroke="#263D4B" stroke-width="1"/>
+<text x="316.5" y="397.012" font-size="11.8" font-weight="700" text-anchor="middle" fill="#1D2B34">Device 匹配</text>
+<rect x="185" y="408" width="171" height="20" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="270.5" y="421.808" font-size="11.2" font-weight="700" text-anchor="middle" fill="#1D2B34">GPU：Scatter → Expert 计算</text>
+<text x="270" y="443" font-size="11.5" font-weight="400" text-anchor="middle" fill="#1D2B34">CPU 求解与 GPU 计算重叠</text>
+<text x="446" y="376" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">调整前</text>
+<text x="659" y="376" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Gather 后新归属</text>
+<rect x="374" y="382" width="72" height="45" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="410" y="395" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Node 0</text>
+<rect x="379" y="400" width="29" height="21" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="393.5" y="414.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">S0</text>
+<rect x="412" y="400" width="29" height="21" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="426.5" y="414.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">S1</text>
+<rect x="450" y="382" width="72" height="45" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="486" y="395" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Node 1</text>
+<rect x="455" y="400" width="29" height="21" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="469.5" y="414.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">S2</text>
+<rect x="488" y="400" width="29" height="21" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="502.5" y="414.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">S3</text>
+<rect x="591" y="382" width="72" height="45" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="627" y="395" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Node 0</text>
+<rect x="596" y="400" width="29" height="21" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="610.5" y="414.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">S3</text>
+<rect x="629" y="400" width="29" height="21" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="643.5" y="414.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">S1</text>
+<rect x="667" y="382" width="72" height="45" rx="3" fill="#E4EBF0" stroke="#263D4B" stroke-width="1"/>
+<text x="703" y="395" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">Node 1</text>
+<rect x="672" y="400" width="29" height="21" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="686.5" y="414.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">S2</text>
+<rect x="705" y="400" width="29" height="21" rx="3" fill="#D2E1FA" stroke="#263D4B" stroke-width="1"/>
+<text x="719.5" y="414.41" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">S0</text>
+<text x="556" y="397" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1D2B34">Gather</text>
+<path d="M527 408L586 408" fill="none" stroke="#263D4B" stroke-width="1.35"  marker-end="url(#arrow)"/>
+<text x="556" y="443" font-size="11.8" font-weight="700" text-anchor="middle" fill="#1D2B34">当前 Gather 重定向输出 → 下一层 Scatter 采用新位置</text>
+<text x="758" y="374" font-size="12" font-weight="400" text-anchor="start" fill="#1D2B34">无独立大规模样本搬迁</text>
+<text x="758" y="388" font-size="12" font-weight="400" text-anchor="start" fill="#1D2B34">Residual inlining</text>
+<text x="758" y="402" font-size="12" font-weight="400" text-anchor="start" fill="#1D2B34">与索引映射保持语义</text>
+<text x="758" y="422" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">收益：优化跨节点通信</text>
+<text x="758" y="437" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">代价：求解及映射维护</text>
+</svg>

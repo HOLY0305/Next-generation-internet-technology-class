@@ -1,0 +1,58 @@
+\section{动态放置机制的研究进展与比较}
+\label{sec:research}
+
+\subsection{基于专家拉取的数据中心化训练}
+
+Janus\cite{ref1} 保留数据在原工作设备上，按需拉取路由所需的专家权重。缓存、机内共享和预取可提高复用率，拓扑优先级与异步任务可重叠通信和计算。当交换权重比交换 token 激活量更低，且拉取与拷贝引入的暴露等待小于节省的传输等待时，这种方式更有利。
+
+在 32 张 A100 上，Janus 报告最多 16 倍流量减少和 2.06 倍迭代加速\cite{ref1}。反向阶段仍将专家梯度送回权重持有端。专家尺寸、批次与序列长度、权重复用和缓存命中率共同决定两种通信方式的代价；当权重传输代价与 token 交换接近时，应比较两种方式实际暴露的等待。
+
+\subsection{面向负载均衡的动态专家放置}
+
+FasterMoE、FlexMoE 和 SYMI 面向热门专家造成的计算、容量和排队压力。FasterMoE 用性能模型和 DDL-Roofline 判断何时为热门专家设置影子副本，并将 All-to-All 和专家计算拆成可重叠的任务\cite{ref5}。FlexMoE 支持扩展、收缩和迁移，通过增加热门专家副本分摊 token。在 64 张 A100 上，FlexMoE 相对 DeepSpeed 平均加速 1.70 倍、最高 2.10 倍，相对 FasterMoE 平均 1.30 倍、最高 1.45 倍\cite{ref2}。扩张需要分发权重和同步副本梯度，迁移还可能涉及优化器状态。热点持续时间决定这些成本能否由后续收益摊销。
+
+SYMI 的 16 GPU GPT-Small 实验中，容量系数为 1、2、4 时，token 接纳率分别为 44.90\%、65.56\%、74.91\%，达到目标 loss 分别需要 618、527、478 次迭代，前向延迟为 455.41、506.77、571.42 ms\cite{ref4}。在该设置中，提高容量系数增加了前向延迟，同时提高了 token 接纳率并减少了达到目标 loss 所需的迭代。
+
+SYMI 将优化器状态静态分片，按专家热度调整 GPU 上的权重和实例，并在常规优化器更新时分发专家权重。副本仍需汇总梯度。其联合机制在 16 张 A100 上将 GPT-Small 达到 loss 4.0 的时间从 DeepSpeed 的 147.84 分钟降至 102.68 分钟；论文报告其相对 DeepSpeed 和 FlexMoE 分别缩短 30.5\% 和 25.9\%，并报告 token 丢弃量相对对照系统减少 43\%--69\%\cite{ref4}。
+
+\subsection{基于路由局部性的动态样本放置}
+
+NetMoE\cite{ref3} 根据同一样本中 token 的路由偏好，先确定样本节点，再选择节点内设备。NetMoE 将新设备归属并入当前层的 All-to-All Gather，使专家输出直接到达新位置；优化目标同时包含当前层 Gather 与下一层 Scatter。
+
+NetMoE 使用 expert residual inlining，在 Scatter 之后、Gather 之前执行残差加法，以保留 Transformer 的残差语义。样本放置求解使用加权二分图匹配，Kuhn--Munkres（KM）算法在 CPU 后台运行，与 Scatter 和专家计算重叠。主要开销来自集合通信目的地重定向、索引和残差映射维护，以及匹配求解。
+
+在 4 节点、32 张 A800-SXM4 GPU（40 GB）的训练试验中，按 50 次迭代取均值，NetMoE 相对 FastMoE、FasterMoE 和 SmartMoE 的最高加速分别为 1.67、1.37 和 1.33 倍\cite{ref3}。在另一项 MoE-GPT-S、16 GPU、I/J=2 的求解器对照中，KM 和 PuLP 分别耗时 0.08 和 42.8 ms\cite{ref3}。样本放置利用路由局部性和机内外链路差异减少跨节点通信，同时维护样本、序列、残差和微批之间的对应关系。
+
+\subsection{不同动态放置机制的综合比较}
+
+专家拉取改变通信对象，专家复制增加热门专家的计算位置，样本放置调整 token 与专家的拓扑映射。通信调度可以与放置机制组合，用来改变既有通信的顺序、竞争和重叠。图~\ref{fig:mechanisms} 对比四项工作的决策、执行和状态成本。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/figure2.pdf}
+\caption{Janus、FlexMoE、SYMI 与 NetMoE 的主要执行流程。Janus 中 EC 表示 expert-centric，DC 表示 data-centric。根据文献\cite{ref1,ref2,ref3,ref4} 整理绘制。}
+\label{fig:mechanisms}
+\end{figure}
+
+路由局部性描述同一样本内 token 的专家选择关联，网络局部性描述样本位置与目标专家的拓扑邻近。跨节点传输主导等待时，优先评估样本放置；持续性热点造成专家排队时，优先评估专家复制。比较时分别核算跨节点通信、专家计算和副本同步，确认节省落在训练关键路径上。
+
+当节省的关键路径时间超过未被重叠隐藏的求解、搬运、同步与切换成本，且局部性或热点持续足够久时，重新放置才有净收益。SmartMoE、Tutel、Lina 和 Parm 分别提供可与放置配合的并行或通信调度手段\cite{ref6,ref7,ref8,ref9}；路由快速变化时，可把固定布局下的调度优化和重新放置作为对照。
+
+\begin{table}[!t]
+\centering
+\caption{动态放置机制的适用条件与调整成本}
+\label{tab:mechanism-comparison}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.12\linewidth} >{\raggedright\arraybackslash}p{0.11\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth} >{\raggedright\arraybackslash}p{0.12\linewidth} >{\raggedright\arraybackslash}p{0.16\linewidth} >{\raggedright\arraybackslash}p{0.18\linewidth} >{\raggedright\arraybackslash}X}
+\toprule
+研究类别 & 代表工作 & 改变对象 & 主要瓶颈 & 关键收益来源 & 新增成本 & 典型适用条件 \\
+\midrule
+数据中心化专家拉取 & Janus\cite{ref1} & 专家权重与缓存位置 & token 跨节点搬运 & 用权重拉取替代部分 token 交换 & 权重搬运、缓存、拷贝、反向梯度回传 & 权重相对 token 数据较小且可复用 \\
+动态专家复制/迁移 & FasterMoE\cite{ref5}、FlexMoE\cite{ref2}、SYMI\cite{ref4} & 热门专家副本和状态布局 & 专家计算或容量热点 & 增加热门专家的计算槽位 & 显存、权重更新、梯度同步、状态管理 & 热点持续、同步预算和显存充足 \\
+动态样本放置 & NetMoE\cite{ref3} & 样本的节点或设备归属 & 跨节点网络路径 & 提高 token 与专家的网络局部性 & Gather 重定向、下一层 Scatter 联动、求解和映射维护 & 局部性明显、机内外带宽差异大 \\
+通信调度与并行优化 & SmartMoE\cite{ref6}、Tutel\cite{ref7}、Lina\cite{ref8}、Parm\cite{ref9} & 调度、并行策略；专家放置（SmartMoE） & 已存在的通信暴露等待 & 调整并行策略、通信调度与竞争/重叠 & 切分、候选搜索和控制开销 & 放置不宜频繁改变或需作为共同执行层 \\
+\bottomrule
+\end{tabularx}
+\end{table}

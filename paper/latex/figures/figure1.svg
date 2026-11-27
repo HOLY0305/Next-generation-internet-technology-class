@@ -1,0 +1,257 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="946" height="474" viewBox="0 0 946 474" font-family="Microsoft YaHei, Noto Sans CJK SC, Arial, sans-serif">
+<title>分布式 MoE 训练：从系统瓶颈到动态放置</title><desc>基于原图重排，VA-196 视觉风格参考；保留原始拓扑、数字、方法与决策关系。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#263D4B"/></marker></defs>
+<rect x="2" y="2" width="942" height="470" fill="#fff" stroke="#17232B" stroke-width="2"/>
+<path d="M695 8 L695 466" fill="none" stroke="#263D4B" stroke-width="1" stroke-dasharray="4 4"/><path d="M9 178 L688 178" fill="none" stroke="#263D4B" stroke-width="1" stroke-dasharray="4 4"/><path d="M9 299 L688 299" fill="none" stroke="#263D4B" stroke-width="1" stroke-dasharray="4 4"/><path d="M350 190 L350 273" fill="none" stroke="#263D4B" stroke-width="1" stroke-dasharray="4 4"/><path d="M241 309 L241 463" fill="none" stroke="#263D4B" stroke-width="1" stroke-dasharray="4 4"/><path d="M460 309 L460 463" fill="none" stroke="#263D4B" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="8" y="18" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">(a)</text><text x="8" y="193" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">(b)</text><text x="8" y="315" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">(c)</text><text x="701" y="18" font-size="12" font-weight="700" text-anchor="start" fill="#1D2B34">(d)</text>
+<g id="routing" transform="translate(0 -58)">
+<rect x="33.5001" y="80.5001" width="35" height="22" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#D2E1FA" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(43.5615 94)">t0</text>
+<rect x="74.5001" y="80.5001" width="35" height="22" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#D2E1FA" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(84.6834 94)">t1</text>
+<rect x="116.5" y="80.5001" width="34" height="22" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#D2E1FA" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(125.805 94)">t2</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="9.33333" transform="translate(36.4655 76)">Token</text>
+<path d="M156.5 91.5001 181.5 91.5001" stroke="#1D2B34" stroke-width="1.66" stroke-linecap="square" stroke-miterlimit="8" fill="none" fill-rule="evenodd"/>
+<path d="M181 90.5 176 93 176 88Z" fill="#1D2B34" fill-rule="evenodd"/>
+<rect x="184.5" y="70.5001" width="115" height="39" stroke="#263D4B" stroke-width="0.83" stroke-miterlimit="8" fill="#E4EBF0" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(197.934 88)">MoE Router</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(205.683 104)">Top</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(227.849 104)">-</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(233.016 104)">k</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(243.016 104)">选择</text>
+<path d="M302.5 92.5001 325.5 92.5001" stroke="#1D2B34" stroke-width="1.66" stroke-linecap="square" stroke-miterlimit="8" fill="none" fill-rule="evenodd"/>
+<path d="M325 91.5 320 94 320 89Z" fill="#1D2B34" fill-rule="evenodd"/>
+<rect x="327.5" y="70.5001" width="158" height="40" stroke="#263D4B" stroke-width="0.83" stroke-miterlimit="8" fill="#FFE1CB" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(349.464 87)">t0 → Expert E5</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(355.126 104)">E5</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(374.292 104)">位于</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(404.959 104)">Node 1</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(513.047 85)">路由决定访问对象</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(513.047 103)">设备位置决定路径</text>
+<rect x="33.5001" y="125.5" width="185" height="90" stroke="#263D4B" stroke-width="0.88" stroke-miterlimit="8" fill="#FFFFFF" rx="3"/>
+<rect x="33.5001" y="125.5" width="185" height="20" stroke="#000000" stroke-width="0" stroke-miterlimit="8" fill="#E4EBF0"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(44.5787 141)">Node 0</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(93.5787 141)">｜</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(106.912 141)">Token</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(152.579 141)">起始端</text>
+<rect x="40.5001" y="153.5" width="49" height="55" stroke="#1D2B34" stroke-width="1.04" stroke-miterlimit="8" fill="#E4EBF0" rx="2"/>
+<rect x="42.5001" y="154.5" width="3" height="53" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="83.5001" y="154.5" width="4" height="53" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="47.5001" y="157.5" width="35" height="12" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA"/>
+<rect x="50.5001" y="160.5" width="6" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="58.5001" y="160.5" width="5" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="65.5001" y="160.5" width="5" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="72.5001" y="160.5" width="7" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#D2E1FA"/>
+<path d="M79 166.5C79 165.672 79.6716 165 80.5 165 81.3284 165 82 165.672 82 166.5 82 167.328 81.3284 168 80.5 168 79.6716 168 79 167.328 79 166.5Z" fill="#CFE5DF" fill-rule="evenodd"/>
+<rect x="47.5001" y="172.5" width="35" height="12" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA"/>
+<rect x="50.5001" y="175.5" width="6" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="58.5001" y="175.5" width="5" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="65.5001" y="175.5" width="5" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="72.5001" y="175.5" width="7" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#D2E1FA"/>
+<path d="M79 181.5C79 180.672 79.6716 180 80.5 180 81.3284 180 82 180.672 82 181.5 82 182.328 81.3284 183 80.5 183 79.6716 183 79 182.328 79 181.5Z" fill="#CFE5DF" fill-rule="evenodd"/>
+<rect x="47.5001" y="187.5" width="35" height="12" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA"/>
+<rect x="50.5001" y="190.5" width="6" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="58.5001" y="190.5" width="5" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="65.5001" y="190.5" width="5" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="72.5001" y="190.5" width="7" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#D2E1FA"/>
+<path d="M79 196.5C79 195.672 79.6716 195 80.5 195 81.3284 195 82 195.672 82 196.5 82 197.328 81.3284 198 80.5 198 79.6716 198 79 197.328 79 196.5Z" fill="#CFE5DF" fill-rule="evenodd"/>
+<rect x="474.5" y="125.5" width="185" height="90" stroke="#263D4B" stroke-width="0.88" stroke-miterlimit="8" fill="#FFFFFF" rx="3"/>
+<rect x="474.5" y="125.5" width="185" height="20" stroke="#000000" stroke-width="0" stroke-miterlimit="8" fill="#E4EBF0"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(485.632 141)">Node 1</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(534.632 141)">｜</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(547.965 141)">Expert</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(595.299 141)">持有端</text>
+<rect x="481.5" y="153.5" width="49" height="55" stroke="#1D2B34" stroke-width="1.04" stroke-miterlimit="8" fill="#E4EBF0" rx="2"/>
+<rect x="483.5" y="154.5" width="4" height="53" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="524.5" y="154.5" width="4" height="53" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="488.5" y="157.5" width="35" height="12" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA"/>
+<rect x="491.5" y="160.5" width="6" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="499.5" y="160.5" width="5" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="506.5" y="160.5" width="6" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="513.5" y="160.5" width="7" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#D2E1FA"/>
+<path d="M520 166.5C520 165.672 520.672 165 521.5 165 522.328 165 523 165.672 523 166.5 523 167.328 522.328 168 521.5 168 520.672 168 520 167.328 520 166.5Z" fill="#CFE5DF" fill-rule="evenodd"/>
+<rect x="488.5" y="172.5" width="35" height="12" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA"/>
+<rect x="491.5" y="175.5" width="6" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="499.5" y="175.5" width="5" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="506.5" y="175.5" width="6" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="513.5" y="175.5" width="7" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#D2E1FA"/>
+<path d="M520 181.5C520 180.672 520.672 180 521.5 180 522.328 180 523 180.672 523 181.5 523 182.328 522.328 183 521.5 183 520.672 183 520 182.328 520 181.5Z" fill="#CFE5DF" fill-rule="evenodd"/>
+<rect x="488.5" y="187.5" width="35" height="12" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA"/>
+<rect x="491.5" y="190.5" width="6" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="499.5" y="190.5" width="5" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="506.5" y="190.5" width="6" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="513.5" y="190.5" width="7" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#D2E1FA"/>
+<path d="M520 196.5C520 195.672 520.672 195 521.5 195 522.328 195 523 195.672 523 196.5 523 197.328 522.328 198 521.5 198 520.672 198 520 197.328 520 196.5Z" fill="#CFE5DF" fill-rule="evenodd"/>
+<rect x="94.5001" y="154.5" width="117" height="21" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(100.214 167)">GPU 0</text>
+<rect x="147.5" y="157.5" width="28" height="15" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(155.416 170)">E0</text>
+<rect x="179.5" y="157.5" width="28" height="15" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(186.862 170)">E1</text>
+<rect x="94.5001" y="181.5" width="117" height="21" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(100.214 194)">GPU 1</text>
+<rect x="147.5" y="184.5" width="28" height="15" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(154.912 197)">E2</text>
+<rect x="179.5" y="184.5" width="28" height="15" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(186.862 197)">E3</text>
+<rect x="535.5" y="154.5" width="117" height="21" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(541.268 167)">GPU 2</text>
+<rect x="588.5" y="157.5" width="28" height="15" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(596.469 170)">E4</text>
+<rect x="620.5" y="157.5" width="28" height="15" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFE1CB" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(627.915 170)">E5</text>
+<rect x="535.5" y="181.5" width="117" height="21" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(541.268 194)">GPU 3</text>
+<rect x="588.5" y="184.5" width="28" height="15" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(596.469 197)">E6</text>
+<rect x="620.5" y="184.5" width="28" height="15" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(627.915 197)">E7</text>
+<rect x="260.5" y="157.5" width="164" height="45" stroke="#1D2B34" stroke-width="1.04" stroke-miterlimit="8" fill="#E4EBF0" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(291.31 170)">计算网络交换机</text>
+<rect x="269.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="280.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="291.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="303.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="314.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="325.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="337.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="348.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="359.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="370.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="382.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="393.5" y="178.5" width="8" height="6" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="269.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="280.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="291.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="303.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="314.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="325.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="337.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="348.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="359.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="370.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="382.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<rect x="393.5" y="188.5" width="8" height="7" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#FFFFFF"/>
+<path d="M412 165C412 163.895 412.895 163 414 163 415.105 163 416 163.895 416 165 416 166.105 415.105 167 414 167 412.895 167 412 166.105 412 165Z" fill="#CFE5DF" fill-rule="evenodd"/>
+<path d="M223.5 167.5 255.5 167.5" stroke="#1D2B34" stroke-width="1.66" stroke-linecap="square" stroke-miterlimit="8" fill="none" fill-rule="evenodd"/>
+<path d="M255 167 251 169 251 165Z" fill="#1D2B34" fill-rule="evenodd"/>
+<path d="M428.5 167.5 469.5 167.5" stroke="#1D2B34" stroke-width="1.66" stroke-linecap="square" stroke-miterlimit="8" fill="none" fill-rule="evenodd"/>
+<path d="M469 167 465 169 465 165Z" fill="#1D2B34" fill-rule="evenodd"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(273.907 148)">Scatter /</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(335.24 148)">跨节点链路</text>
+<path d="M466.5 213.5 228.5 213.5" stroke="#435663" stroke-width="1.46" stroke-linecap="square" stroke-miterlimit="8" stroke-dasharray="4.2 4.2" fill="none" fill-rule="evenodd"/>
+<path d="M228 213 232 211 232 215Z" fill="#435663" fill-rule="evenodd"/>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(199.21 229)">Gather</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(238.043 229)">：专家输出返回</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(325.543 229)">·</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(331.876 229)">示意拓扑，非真实集群配置</text>
+</g>
+<g id="bottlenecks" transform="translate(0 -111)">
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(39.7408 308)">跨节点</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(85.9075 308)">All</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(104.741 308)">-</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(110.907 308)">to</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(125.907 308)">-</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(132.074 308)">All</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(367.104 308)">Expert</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(416.771 308)">热点与负载漂移</text>
+<rect x="51.5001" y="331.5" width="55" height="26" stroke="#263D4B" stroke-width="0.83" stroke-miterlimit="8" fill="#E4EBF0" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(59.0671 349)">GPU 0</text>
+<rect x="125.5" y="331.5" width="55" height="26" stroke="#263D4B" stroke-width="0.83" stroke-miterlimit="8" fill="#E4EBF0" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(132.442 349)">GPU 2</text>
+<path d="M109.5 338.5 121.5 338.5" stroke="#1D2B34" stroke-width="1.66" stroke-linecap="square" stroke-miterlimit="8" fill="none" fill-rule="evenodd"/>
+<path d="M121 338.5 118 340 118 337Z" fill="#1D2B34" fill-rule="evenodd"/>
+<path d="M121.5 353.5 109.5 353.5" stroke="#435663" stroke-width="1.2" stroke-linecap="square" stroke-miterlimit="8" stroke-dasharray="2.07 1.38" fill="none" fill-rule="evenodd"/>
+<path d="M109 353 112 351 112 355Z" fill="#435663" fill-rule="evenodd"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="16" transform="translate(206.307 340)">38.5%</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="16" transform="translate(255.14 340)">–</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="16" transform="translate(263.807 340)">68.4%</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(226.301 366)">迭代时间占比</text>
+<rect x="375.5" y="334.5" width="32" height="26" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#E4EBF0" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(384.131 352)">E0</text>
+<rect x="412.5" y="334.5" width="32" height="26" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#E4EBF0" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(420.415 352)">E1</text>
+<rect x="448.5" y="334.5" width="32" height="26" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#FFE1CB" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(456.699 352)">E5</text>
+<rect x="484.5" y="334.5" width="32" height="26" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#E4EBF0" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(492.983 352)">E7</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="18.6667" transform="translate(575.134 339)">&gt;16</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="18.6667" transform="translate(612.3 339)">×</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(574.413 366)">3</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(584.913 366)">次迭代内</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(30.8713 404)">来自不同实验：</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(124.205 404)">Janus</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(159.371 404)">（</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(172.705 404)">16 / 32 GPU</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(249.705 404)">）；</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(276.371 404)">SYMI</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(309.038 404)">（部分</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(353.038 404)">Expert</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(393.371 404)">）。两组数字不作性能横向比较。</text>
+</g>
+<g id="placement-actions" transform="translate(0 -164)">
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(38.1282 484)">专家权重拉取</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(38.1282 511)">Janus</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(256.639 484)">专家实例调整</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(256.639 511)">FlexMoE / SYMI</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="14" transform="translate(476.763 484)">样本归属重排</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(476.763 511)">NetMoE</text>
+<rect x="40.5001" y="527.5" width="72" height="52" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<rect x="163.5" y="527.5" width="63" height="52" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(61.5112 543)">本地</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(182.459 547)">远端</text>
+<rect x="46.5001" y="550.5" width="28" height="20" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#D2E1FA" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(54.2451 565)">t0</text>
+<rect x="77.5001" y="551.5" width="26" height="19" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(83.553 565)">E5</text>
+<rect x="181.5" y="554.5" width="27" height="19" stroke="#263D4B" stroke-width="0.6" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(188.173 569)">E5</text>
+<path d="M162.5 549.5 116.5 549.5" stroke="#1D2B34" stroke-width="1.66" stroke-linecap="square" stroke-miterlimit="8" fill="none" fill-rule="evenodd"/>
+<path d="M116 549 121 547 121 551Z" fill="#1D2B34" fill-rule="evenodd"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(124.404 541)">权重</text>
+<path d="M116.5 574.5 162.5 574.5" stroke="#435663" stroke-width="1.25" stroke-linecap="square" stroke-miterlimit="8" stroke-dasharray="2.88 2.88" fill="none" fill-rule="evenodd"/>
+<path d="M162 574 158 576 158 572Z" fill="#435663" fill-rule="evenodd"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(46.8229 605)">Token</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(92.4896 605)">留本地，按需拉权重</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(91.1835 624)">梯度需要回传</text>
+<rect x="254.5" y="527.5" width="81" height="52" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<rect x="366.5" y="527.5" width="79" height="52" stroke="#263D4B" stroke-width="0.78" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(271.465 546)">GPU A</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(383.709 547)">GPU B</text>
+<rect x="278.5" y="554.5" width="31" height="19" stroke="#263D4B" stroke-width="0.62" stroke-miterlimit="8" fill="#FFE1CB" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(287.349 569)">E1</text>
+<rect x="389.5" y="555.5" width="31" height="19" stroke="#263D4B" stroke-width="0.62" stroke-miterlimit="8" fill="#CFE5DF" rx="2"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(398.04 568)">E1</text>
+<path d="M339.5 561.5 360.5 561.5" stroke="#1D2B34" stroke-width="1.66" stroke-linecap="square" stroke-miterlimit="8" fill="none" fill-rule="evenodd"/>
+<path d="M360 561 356 563 356 559Z" fill="#1D2B34" fill-rule="evenodd"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(338.077 549)">复制</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(284.007 606)">按热点扩缩</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(354.674 606)">/</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(365.007 606)">迁移实例</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(270.856 623)">SYMI</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(300.189 623)">：优化器状态静态分片</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(499.299 528)">调整前</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(604.12 528)">调整后</text>
+<rect x="478.5" y="536.5" width="80" height="22" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(486.64 551)">N0</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(518.086 551)">S0 S1</text>
+<rect x="478.5" y="562.5" width="80" height="21" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(486.64 577)">N1</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(518.086 577)">S2 S3</text>
+<rect x="584.5" y="536.5" width="81" height="22" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(593.073 551)">N0</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(624.519 551)">S0 S3</text>
+<rect x="584.5" y="562.5" width="81" height="21" stroke="#263D4B" stroke-width="0.68" stroke-miterlimit="8" fill="#F3F7FA" rx="3"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="12" transform="translate(593.073 577)">N1</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="12" transform="translate(624.519 577)">S2 S1</text>
+<path d="M562.5 554.5 581.5 554.5" stroke="#1D2B34" stroke-width="1.66" stroke-linecap="square" stroke-miterlimit="8" fill="none" fill-rule="evenodd"/>
+<path d="M581 554 577 556 577 552Z" fill="#1D2B34" fill-rule="evenodd"/>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(499.883 605)">Gather</text>
+<text fill="#1D2B34" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="700" font-size="13.3333" transform="translate(549.383 605)">中改变样本位置</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(512.86 624)">下一层</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(556.86 624)">Scatter</text>
+<text fill="#435663" font-family="Microsoft YaHei,Microsoft YaHei_MSFontService,sans-serif" font-weight="400" font-size="13.3333" transform="translate(605.193 624)">受益</text>
+</g>
+<g id="decision"><text x="824" y="23" font-size="14" font-weight="700" text-anchor="middle" fill="#1D2B34">何时调整？调整什么？</text><rect x="714" y="31" width="218" height="66" rx="5" fill="#D2E1FA" stroke="#263D4B" stroke-width="1.2"/><circle cx="732" cy="48" r="10" fill="#FFFFFF" stroke="#263D4B" stroke-width="1.1"/><text x="732" y="52" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">1</text><text x="748" y="51" font-size="14" font-weight="700" text-anchor="start" fill="#1D2B34">观测状态</text><text x="748" y="70" font-size="12.6" font-weight="400" text-anchor="start" fill="#1D2B34">跨节点 Token 通信</text><text x="748" y="86" font-size="12.6" font-weight="400" text-anchor="start" fill="#1D2B34">专家负载 / 热点持续</text><path d="M823 97V105" stroke="#263D4B" stroke-width="1.5" marker-end="url(#arrow)" fill="none"/><rect x="714" y="110" width="218" height="66" rx="5" fill="#E4EBF0" stroke="#263D4B" stroke-width="1.2"/><circle cx="732" cy="127" r="10" fill="#FFFFFF" stroke="#263D4B" stroke-width="1.1"/><text x="732" y="131" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">2</text><text x="748" y="130" font-size="14" font-weight="700" text-anchor="start" fill="#1D2B34">定位主导瓶颈</text><text x="748" y="149" font-size="12.6" font-weight="400" text-anchor="start" fill="#1D2B34">通信路径等待？</text><text x="748" y="165" font-size="12.6" font-weight="400" text-anchor="start" fill="#1D2B34">还是专家计算排队？</text><path d="M823 176V184" stroke="#263D4B" stroke-width="1.5" marker-end="url(#arrow)" fill="none"/><rect x="714" y="189" width="218" height="66" rx="5" fill="#FFE1CB" stroke="#263D4B" stroke-width="1.2"/><circle cx="732" cy="206" r="10" fill="#FFFFFF" stroke="#263D4B" stroke-width="1.1"/><text x="732" y="210" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">3</text><text x="748" y="209" font-size="14" font-weight="700" text-anchor="start" fill="#1D2B34">估计净收益</text><text x="748" y="228" font-size="12.6" font-weight="400" text-anchor="start" fill="#1D2B34">预测关键路径节省</text><text x="748" y="244" font-size="12.6" font-weight="400" text-anchor="start" fill="#1D2B34">减去不可隐藏的调整成本</text><path d="M823 255V263" stroke="#263D4B" stroke-width="1.5" marker-end="url(#arrow)" fill="none"/><rect x="714" y="268" width="218" height="66" rx="5" fill="#CFE5DF" stroke="#263D4B" stroke-width="1.2"/><circle cx="732" cy="285" r="10" fill="#FFFFFF" stroke="#263D4B" stroke-width="1.1"/><text x="732" y="289" font-size="12" font-weight="700" text-anchor="middle" fill="#1D2B34">4</text><text x="748" y="288" font-size="14" font-weight="700" text-anchor="start" fill="#1D2B34">作出放置决策</text><text x="748" y="307" font-size="12.6" font-weight="400" text-anchor="start" fill="#1D2B34">Keep / Sample 重排</text><text x="748" y="323" font-size="12.6" font-weight="400" text-anchor="start" fill="#1D2B34">Expert 实例调整 / Fetch</text><rect x="714" y="349" width="218" height="42" rx="5" fill="#F3F7FA" stroke="#263D4B" stroke-width="1.2"/><text x="823" y="365" font-size="13" font-weight="700" text-anchor="middle" fill="#1D2B34">重要约束</text><text x="823" y="382" font-size="12.6" font-weight="400" text-anchor="middle" fill="#1D2B34">热点稳定、显存和同步预算</text><rect x="714" y="400" width="218" height="57" rx="5" fill="#D2E1FA" stroke="#263D4B" stroke-width="1.2"/><text x="823" y="416" font-size="13" font-weight="700" text-anchor="middle" fill="#1D2B34">跨窗口反馈</text><text x="823" y="433" font-size="12.6" font-weight="400" text-anchor="middle" fill="#1D2B34">重新观察路由和性能</text><text x="823" y="449" font-size="12" font-weight="400" text-anchor="middle" fill="#1D2B34">不要求每个窗口都调整</text></g>
+</svg>
